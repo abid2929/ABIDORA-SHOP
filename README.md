@@ -15,4 +15,7 @@ Works on phone and PC. This GitHub copy is a demo: orders stay in your own brows
 ![Abidora Shop](assets/img/og.jpg)
 
 ---
-Designed & developed by **Abid Islam** · [LinkedIn](https://www.linkedin.com/in/abid-islam-a926ab2b5/) · [Boostnix Media](https://boostnixmedia.com/)
+Designed & developed by **Abid Islam** · [LinkedIn](https://www.linkedin.com/in/abid-islam-a926ab2b5/)
+
+## Music
+Background music: four public-domain (CC0) tracks from [freepd.com](https://freepd.com/): Infinite Wonder (Kevin MacLeod), Be Chillin, Parhelion (Alexander Nakarada), Screen Saver (Kevin MacLeod). They start on the first scroll or tap and play one after another; the corner button turns them off.

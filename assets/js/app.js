@@ -67,8 +67,12 @@
     if (xf > 0){
       var fi = p < C ? lerp(0, NF - 1, range(p, B - .04, C)) : NF - 1;
       var f = frameAt(fi);
-      var z = 1 + Math.pow(range(p, C, 1), 1.6) * 1.9;
+      // step through the door into darkness: the shop's own rails blur away, our wardrobe comes next
+      var e = range(p, C, 1);
+      var z = 1 + Math.pow(e, 1.4) * .35;
+      if (e > 0 && 'filter' in ctx) ctx.filter = 'blur(' + (e * 18 * dpr).toFixed(1) + 'px) brightness(' + (1 - e * .75).toFixed(3) + ')';
       if (f) drawCover(f, z, .5, .63, xf);
+      if ('filter' in ctx) ctx.filter = 'none';
     }
     // overlays
     var c1 = range(p, 0, .12);
@@ -78,7 +82,7 @@
     var l2 = range(p, .46, .54) * (1 - range(p, .7, .78));
     heroLine.style.opacity = l2;
     heroLine.style.transform = 'translateY(' + (12 * (1 - l2)) + 'px)';
-    heroFade.style.opacity = range(p, .9, 1);
+    heroFade.style.opacity = range(p, .86, .96);
   }
   function loadFrames(){
     var i = 0, active = 0, MAX = 6;
@@ -136,10 +140,7 @@
       el.style.setProperty('--sw', (5 + (i % 3)) + 's'); el.style.setProperty('--sd', (-i * .7) + 's');
       el.innerHTML = '<div class="sway"><img src="assets/garments/' + id + '-front.webp" alt="' + esc(p.name) + '" draggable="false"></div>' +
         '<div class="tag"><b>' + esc(p.name) + '</b>' + tk(p.price) + '</div>';
-      el.addEventListener('click', function(){ if (!railDragMoved) openSpot(id, el.querySelector('img')); });
       el.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openSpot(id, el.querySelector('img')); } });
-      el.addEventListener('mouseenter', function(){ spread(i); });
-      el.addEventListener('mouseleave', function(){ spread(-1); });
       el.addEventListener('focus', function(){ spread(i); });
       el.addEventListener('blur', function(){ spread(-1); });
       railInner.appendChild(el);
@@ -181,18 +182,62 @@
   }
   function spread(i){
     if (!railLay || railLay.scroll && isPhone()) return;
-    var push = railLay.gw * .22;
+    // the chosen piece comes forward, the others slide apart so every piece stays reachable
+    var push = railLay.gw * .1, n = hangs.length;
     hangs.forEach(function(el, j){
       var t = '';
       if (i >= 0){
-        if (j < i) t = 'translateX(' + (-push * (1 - (i - j - 1) * .25 > .4 ? 1 - (i - j - 1) * .25 : .4)) + 'px)';
-        else if (j > i) t = 'translateX(' + (push * (1 - (j - i - 1) * .25 > .4 ? 1 - (j - i - 1) * .25 : .4)) + 'px)';
-        else t = 'translateY(-4px) scale(1.04)';
+        if (j < i) t = 'translateX(' + (-push) + 'px)';
+        else if (j > i) t = 'translateX(' + push + 'px)';
+        else t = 'translateY(-8px) scale(1.06)';
       }
       el.style.transform = t;
-      if (j === i) el.style.zIndex = 50; else el.style.zIndex = railLay.scroll ? (j + 1) : (10 + (j < hangs.length / 2 ? j : hangs.length - j));
+      el.style.zIndex = j === i ? 50 : (railLay.scroll ? (j + 1) : (10 + (j < n / 2 ? j : n - j)));
     });
   }
+  /* pick the garment by its real shape (transparent corners of a photo never steal the mouse) */
+  var masks = {};
+  function loadMask(id){
+    if (masks[id]) return;
+    var im = new Image();
+    im.onload = function(){
+      var c = document.createElement('canvas'); c.width = 60; c.height = 80;
+      var x = c.getContext('2d'); x.drawImage(im, 0, 0, 60, 80);
+      try{ masks[id] = x.getImageData(0, 0, 60, 80).data; }catch(e){ masks[id] = null; }
+    };
+    im.src = 'assets/garments/' + id + '-front.webp';
+  }
+  function hitHang(cx, cy){
+    // every piece owns the strip of rail around its own hanger: move along the rod and they come one by one
+    if (!railLay || !hangs.length) return null;
+    var rr = rail.getBoundingClientRect(), k = rr.width / (railLay.railW || rr.width);
+    var sl = railLay.scroll ? track.scrollLeft : 0;
+    if (cy < rr.top - 10 * k || cy > rr.top + railLay.gh * .95 * k) return null;
+    var best = null, bd = 1e9;
+    hangs.forEach(function(el, i){
+      var c = rr.left + (parseFloat(el.style.left) - sl + railLay.gw / 2) * k, d = Math.abs(cx - c);
+      if (d < bd){ bd = d; best = i; }
+    });
+    return bd <= railLay.gw * .5 * k ? best : null;
+  }
+  var hovI = -1;
+  function setHover(i){
+    if (i === hovI) return;
+    hovI = i == null ? -1 : i;
+    hangs.forEach(function(el, j){ el.classList.toggle('hov', j === hovI); });
+    rail.style.cursor = hovI >= 0 ? 'pointer' : '';
+    spread(hovI);
+  }
+  rail.addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse') setHover(hitHang(e.clientX, e.clientY)); });
+  rail.addEventListener('pointerleave', function(){ setHover(-1); });
+  rail.addEventListener('click', function(e){
+    if (railDragMoved) return;
+    var i = hitHang(e.clientX, e.clientY);
+    if (i == null) return;
+    setHover(-1);
+    openSpot(hangs[i].dataset.id, hangs[i].querySelector('img'));
+  });
+
   // drag-to-scroll on desktop when rail scrolls
   var railDragMoved = false;
   (function(){
@@ -221,26 +266,27 @@
     var s = lerp(1, g.S, z), tx = lerp(0, g.tx, z), ty = lerp(0, g.ty, z);
     wCanvas.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
     // copy
-    var cOp = range(p, .02, .1) * (1 - range(p, .3, .4));
+    var cOp = range(p, .02, .08) * (1 - range(p, .16, .24));
     wCopy.style.opacity = cOp;
-    wCopy.style.transform = (isPhone() ? '' : 'translateY(-50%) ') + 'translateY(' + (-20 * range(p, .3, .4)) + 'px)';
+    wCopy.style.transform = (isPhone() ? '' : 'translateY(-50%) ') + 'translateY(' + (-20 * range(p, .16, .24)) + 'px)';
     // rail follows the rod
     var rx = g.L0 + tx + IN.u0 * g.W * s + 4, ry = g.T0 + ty + IN.rod * g.H * s;
     rail.style.left = rx + 'px'; rail.style.top = ry + 'px';
     rail.style.transform = 'scale(' + (s / g.S).toFixed(4) + ')';
     rail.style.transformOrigin = '0 0';
-    var ra = range(p, .62, .72);
-    rail.style.opacity = ra > 0 ? 1 : 0;
+    // jackets are already hanging inside: they show as soon as the doors start to open
+    var ra = range(p, .2, .36);
+    rail.style.opacity = ra.toFixed(3);
     rod.style.opacity = 0; // the wardrobe photo already has its silver rod
     if (ra > 0 && !dropped){
       dropped = true;
       hangs.forEach(function(el, i){ el.style.animationDelay = (i * .07) + 's'; el.classList.add('fallin'); });
     }
-    if (ra === 0 && dropped && p < .55){
+    if (ra === 0 && dropped && p < .15){
       dropped = false; hangs.forEach(function(el){ el.classList.remove('fallin'); });
     }
-    rail.classList.toggle('live', ra > .5);
-    wHint.classList.toggle('on', p > .74 && p < .995);
+    rail.classList.toggle('live', ra > .9);
+    wHint.classList.toggle('on', p > .5 && p < .995);
   }
 
   /* =========================================================
@@ -248,7 +294,7 @@
      ========================================================= */
   var run = $('#runway'), runStage = $('#runStage'), runCopy = $('#runCopy'), lookCap = $('#lookCap'), hot = $('#hotspot'), dotsBox = $('#runDots');
   var lookImgs = [], baseRun = null, curLook = -1;
-  var RUN_INTRO = .14, SEG = (1 - RUN_INTRO) / 3;
+  var RUN_INTRO = .08, SEG = (1 - RUN_INTRO) / 3;
   function buildRunway(){
     baseRun = runStage.querySelector('.run-img');
     CAT.looks.forEach(function(L, i){
@@ -256,7 +302,7 @@
       im.className = 'run-img'; im.alt = L.title; im.loading = 'lazy'; im.decoding = 'async';
       im.src = L.img; runStage.appendChild(im); lookImgs.push(im);
       var d = document.createElement('button');
-      d.setAttribute('aria-label', L.title);
+      d.setAttribute('aria-label', L.title); d.textContent = '0' + (i + 1);
       d.addEventListener('click', function(){ scrollToP(run, RUN_INTRO + SEG * (i + .45)); });
       dotsBox.appendChild(d);
     });
@@ -271,7 +317,7 @@
     var p = prog(run);
     var introZ = 1 + .06 * range(p, 0, RUN_INTRO + .05);
     baseRun.style.transform = 'scale(' + introZ + ')';
-    runCopy.style.opacity = range(p, 0, .03) * (1 - range(p, .09, .14));
+    runCopy.style.opacity = range(p, 0, .02) * (1 - range(p, .06, .1));
     var active = -1, activeT = 0;
     lookImgs.forEach(function(im, i){
       var a = RUN_INTRO + SEG * i, t = range(p, a, a + SEG);
@@ -288,7 +334,11 @@
       curLook = active;
       if (active >= 0){
         var L = CAT.looks[active], pm = P[L.main];
-        lookCap.innerHTML = '<p class="eyebrow">Look 0' + (active + 1) + ' / 03</p><h3>' + esc(L.title.replace(/^Look \d+ · /, '')) + '</h3><p class="bn">' + esc(L.titleBn) + ' · ' + esc(pm ? pm.name : '') + ' ' + (pm ? tk(pm.price) : '') + '</p>';
+        lookCap.innerHTML = '<div class="lc-num">0' + (active + 1) + '</div><div class="lc-body"><p class="eyebrow">Look 0' + (active + 1) + ' of 03</p><h3>' + esc(L.title.replace(/^Look \d+ · /, '')) + '</h3>' +
+          (pm ? '<div class="lc-piece"><img src="assets/garments/' + pm.id + '-front.webp" alt=""><div><b>' + esc(pm.name) + '</b><span>' + tk(pm.price) + '</span></div></div>' : '') +
+          '<button class="lc-btn" type="button">Shop the look <i>→</i></button></div>';
+        var lb = lookCap.querySelector('.lc-btn'); if (lb) lb.onclick = (function(k){ return function(){ openLook(k); }; })(active);
+        if (pm) hot.querySelector('span').innerHTML = esc(pm.name) + '<em>' + tk(pm.price) + '</em>';
       }
       $$('button', dotsBox).forEach(function(d, i){ d.classList.toggle('on', i === active); });
     }
@@ -363,22 +413,22 @@
     var idx = ORDER.indexOf(p.id);
     $('#siNo').textContent = 'Piece ' + ('0' + (idx + 1)).slice(-2) + ' / ' + ('0' + ORDER.length).slice(-2);
     $('#siName').textContent = p.name;
-    $('#siBn').textContent = p.bn;
+    $('#siBn').textContent = p.fabric;
     $('#siPrice').textContent = tk(p.price);
-    $('#siDesc').innerHTML = esc(p.desc) + '<br><span class="bn" style="color:var(--mute)">' + esc(p.descBn) + '</span>';
-    $('#siFab').innerHTML = esc(p.fabric) + '<br><span class="bn">' + esc(p.fabricBn) + '</span>';
+    $('#siDesc').textContent = p.desc;
+    $('#siFab').textContent = 'Sizes ' + p.sizes.join(' · ') + ' · Delivery in 2 to 5 days';
     var sb = $('#siSizes'); sb.innerHTML = '';
     selSize = null; qty = 1; $('#qVal').textContent = '1';
     var stock = p.stock || {};
     p.sizes.forEach(function(s){
       var b = document.createElement('button'); b.textContent = s; b.type = 'button';
       var out = stock[s] !== undefined && stock[s] !== '' && Number(stock[s]) <= 0;
-      if (out){ b.disabled = true; b.title = 'Sold out · শেষ'; }
+      if (out){ b.disabled = true; b.title = 'Sold out'; }
       b.addEventListener('click', function(){ selSize = s; $$('button', sb).forEach(function(x){ x.classList.toggle('on', x === b); }); });
       sb.appendChild(b);
     });
     var soldOut = p.hidden || p.soldOut || p.sizes.every(function(s){ return stock[s] !== undefined && stock[s] !== '' && Number(stock[s]) <= 0; });
-    var add = $('#siAdd'); add.disabled = !!soldOut; add.textContent = soldOut ? 'Sold out · স্টক শেষ' : 'Add to bag · ব্যাগে নিন';
+    var add = $('#siAdd'); add.disabled = !!soldOut; add.textContent = soldOut ? 'Sold out' : 'Add to bag';
   }
   function loadMedia(p){
     flipF.src = 'assets/garments/' + p.id + '-front.webp';
@@ -549,7 +599,7 @@
       lens.style.backgroundColor = '#000';
       var r = spotBox.getBoundingClientRect();
       moveLens(r.left + r.width * .5, r.top + r.height * .42);
-      toast('কাপড়ের ওপর মাউস/আঙুল রাখুন · Move over the fabric');
+      toast('Move over the fabric to look closer');
     }
   });
   function moveLens(x, y){
@@ -574,9 +624,9 @@
   $('#qPlus').addEventListener('click', function(){ qty = Math.min(10, qty + 1); $('#qVal').textContent = qty; });
   $('#siAdd').addEventListener('click', function(){
     if (!cur) return;
-    if (!selSize){ var sb = $('#siSizes'); sb.classList.remove('shake'); void sb.offsetWidth; sb.classList.add('shake'); toast('আগে সাইজ বেছে নিন · Choose a size'); return; }
+    if (!selSize){ var sb = $('#siSizes'); sb.classList.remove('shake'); void sb.offsetWidth; sb.classList.add('shake'); toast('Please choose a size'); return; }
     addToBag(cur.id, selSize, qty);
-    toast(cur.name + ' (' + selSize + ') ব্যাগে যোগ হয়েছে');
+    toast(cur.name + ' (' + selSize + ') added to your bag');
   });
 
   /* =========================================================
@@ -585,11 +635,11 @@
   var lookPanel = $('#lookPanel');
   function openLook(i){
     var L = CAT.looks[i], p = P[L.main]; if (!p) return;
-    $('#lpNo').textContent = 'Look 0' + (i + 1) + ' · ' + L.titleBn;
+    $('#lpNo').textContent = 'Look 0' + (i + 1) + ' / 03';
     $('#lpTitle').textContent = L.title.replace(/^Look \d+ · /, '');
-    $('#lpMain').innerHTML = '<img src="assets/garments/' + p.id + '-front.webp" alt="' + esc(p.name) + '"><div><h4>' + esc(p.name) + '</h4><div class="bn">' + esc(p.bn) + '</div><div class="pr">' + tk(p.price) + '</div><button class="btn-main" type="button">View &amp; choose size</button></div>';
+    $('#lpMain').innerHTML = '<img src="assets/garments/' + p.id + '-front.webp" alt="' + esc(p.name) + '"><div><h4>' + esc(p.name) + '</h4><div class="pr">' + tk(p.price) + '</div><button class="btn-main" type="button">View &amp; choose size</button></div>';
     $('#lpMain').onclick = function(){ var im = $('#lpMain img'); openSpot(p.id, im); };
-    $('#lpWith').innerHTML = L.with.map(function(w, k){ return '<li>' + esc(w) + '<span>' + esc(L.withBn[k] || '') + '</span></li>'; }).join('');
+    $('#lpWith').innerHTML = L.with.map(function(w, k){ return '<li>' + esc(w) + '<span>Styling</span></li>'; }).join('');
     lookPanel.classList.add('open'); lookPanel.setAttribute('aria-hidden', 'false');
   }
   function closeLook(keep){ lookPanel.classList.remove('open'); lookPanel.setAttribute('aria-hidden', 'true'); }
@@ -608,7 +658,7 @@
         '<div class="ph">' + (badge ? '<span class="badge">' + badge + '</span>' : '') +
         '<img class="f' + (p.back ? ' has-b' : '') + '" src="assets/garments/' + id + '-front.webp" alt="' + esc(p.name) + '" loading="lazy">' +
         (p.back ? '<img class="b" src="' + p.back + '" alt="" loading="lazy">' : '') + '</div>' +
-        '<div class="meta"><h4>' + esc(p.name) + '</h4><div class="bn">' + esc(p.bn) + '</div><div class="pr"><span>' + tk(p.price) + '</span><span style="color:var(--mute);font-size:12px">View ›</span></div></div></article>';
+        '<div class="meta"><h4>' + esc(p.name) + '</h4><div class="bn">' + esc(p.fabric) + '</div><div class="pr"><span>' + tk(p.price) + '</span><span style="color:var(--mute);font-size:12px">View ›</span></div></div></article>';
     }).join('');
     $$('.card', g).forEach(function(c){
       var go = function(){ openSpot(c.dataset.id, c.querySelector('img.f')); };
@@ -619,10 +669,10 @@
   function buildDrop(){
     var s = CAT.settings;
     $('#dropTitle').textContent = s.dropTitle || 'The Next Drop';
-    $('#dropTitleBn').textContent = s.dropTitleBn || '';
+    $('#dropTitleBn').textContent = s.dropSub || 'New colours and new pieces, arriving soon.';
     var lockSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     $('#locked').innerHTML = ['g3', 'g5', 'g2', 'g7'].map(function(id){
-      return '<div class="lk"><img src="assets/garments/' + id + '-front.webp" alt="" loading="lazy"><span>' + lockSvg + 'নতুন রঙে আসছে</span></div>';
+      return '<div class="lk"><img src="assets/garments/' + id + '-front.webp" alt="" loading="lazy"><span>' + lockSvg + 'Coming in a new colour</span></div>';
     }).join('');
     var target = Date.parse(s.dropDate) || Date.parse('2027-01-01T00:00:00+06:00');
     var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
@@ -638,9 +688,9 @@
   $('#notifyForm').addEventListener('submit', function(e){
     e.preventDefault();
     var f = e.target, name = f.name.value.trim(), ph = normPhone(f.phone.value), msg = $('#nfMsg');
-    if (!name){ msg.textContent = 'নাম লিখুন।'; return; }
-    if (!phoneOk(ph)){ msg.textContent = 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।'; return; }
-    Store.addLead({ name:name, phone:ph }).then(function(){ msg.textContent = 'ধন্যবাদ! নতুন কালেকশন এলেই জানাব।'; f.reset(); }, function(){ msg.textContent = 'এখন পাঠানো গেল না, একটু পরে আবার চেষ্টা করুন।'; });
+    if (!name){ msg.textContent = 'Please enter your name.'; return; }
+    if (!phoneOk(ph)){ msg.textContent = 'Please enter a valid mobile number (01XXXXXXXXX).'; return; }
+    Store.addLead({ name:name, phone:ph }).then(function(){ msg.textContent = 'Thank you! We will let you know when it lands.'; f.reset(); }, function(){ msg.textContent = 'Could not send right now. Please try again shortly.'; });
   });
 
   /* =========================================================
@@ -660,13 +710,13 @@
     var n = bag.reduce(function(s, x){ return s + x.qty; }, 0), c = $('#bagCount');
     c.textContent = n; c.classList.toggle('on', n > 0);
     var list = $('#bagList');
-    if (!bag.length){ list.innerHTML = '<div class="dr-empty">ব্যাগ খালি।<br>আলমারি থেকে পছন্দের পোশাক বেছে নিন।</div>'; $('#bagFoot').style.display = 'none'; return; }
+    if (!bag.length){ list.innerHTML = '<div class="dr-empty">Your bag is empty.<br>Pick a piece from the wardrobe.</div>'; $('#bagFoot').style.display = 'none'; return; }
     $('#bagFoot').style.display = '';
     list.innerHTML = bag.map(function(x, i){
       var p = P[x.id];
       return '<div class="bi"><img src="assets/garments/' + x.id + '-front.webp" alt=""><div class="t"><h4>' + esc(p.name) + '</h4><div class="s">Size ' + esc(x.size) + ' · ' + tk(p.price) + '</div>' +
         '<div class="r"><div class="qty"><button data-a="m" data-i="' + i + '" aria-label="Less">−</button><span>' + x.qty + '</span><button data-a="p" data-i="' + i + '" aria-label="More">+</button></div><b>' + tk(p.price * x.qty) + '</b></div>' +
-        '<button class="rm" data-a="r" data-i="' + i + '">Remove · বাদ দিন</button></div></div>';
+        '<button class="rm" data-a="r" data-i="' + i + '">Remove</button></div></div>';
     }).join('');
     $('#bagSub').textContent = tk(subtotal());
   }
@@ -690,7 +740,7 @@
   function renderSum(){
     var sub = subtotal(), d = delivery();
     $('#coSum').innerHTML = bag.map(function(x){ var p = P[x.id]; return '<div><span>' + esc(p.name) + ' (' + esc(x.size) + ') × ' + x.qty + '</span><span>' + tk(p.price * x.qty) + '</span></div>'; }).join('') +
-      '<div><span>ডেলিভারি চার্জ</span><span>' + tk(d) + '</span></div><div class="g"><span>মোট</span><span>' + tk(sub + d) + '</span></div>';
+      '<div><span>Delivery</span><span>' + tk(d) + '</span></div><div class="g"><span>Total</span><span>' + tk(sub + d) + '</span></div>';
   }
   $('#toCheckout').addEventListener('click', function(){
     if (!bag.length) return;
@@ -705,9 +755,9 @@
   coForm.addEventListener('submit', function(e){
     e.preventDefault();
     var name = coForm.name.value.trim(), ph = normPhone(coForm.phone.value), addr = coForm.address.value.trim();
-    if (!phoneOk(ph)){ toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)'); coForm.phone.focus(); return; }
-    if (addr.length < 8){ toast('পূর্ণ ঠিকানা লিখুন'); coForm.address.focus(); return; }
-    var btn = $('#coSubmit'); btn.disabled = true; btn.textContent = 'পাঠানো হচ্ছে…';
+    if (!phoneOk(ph)){ toast('Please enter a valid mobile number (01XXXXXXXXX)'); coForm.phone.focus(); return; }
+    if (addr.length < 8){ toast('Please enter your full address'); coForm.address.focus(); return; }
+    var btn = $('#coSubmit'); btn.disabled = true; btn.textContent = 'Sending…';
     var sub = subtotal(), d = delivery();
     var order = {
       name:name, phone:ph, address:addr, zone:coForm.zone.value, note:coForm.note.value.trim(),
@@ -718,8 +768,8 @@
       bag = []; saveBag(); coForm.reset();
       $('#doneId').textContent = id; coForm.hidden = true; $('#coDone').hidden = false;
     }, function(err){
-      toast((err && err.message === 'rate') ? 'একটু পরে আবার চেষ্টা করুন' : 'অর্ডার পাঠানো যায়নি, আবার চেষ্টা করুন');
-    }).then(function(){ btn.disabled = false; btn.textContent = 'Confirm order · অর্ডার কনফার্ম'; });
+      toast((err && err.message === 'rate') ? 'Please try again in a little while' : 'The order could not be sent. Please try again.');
+    }).then(function(){ btn.disabled = false; btn.textContent = 'Confirm order'; });
   });
 
   /* ---------- toast ---------- */
@@ -735,7 +785,7 @@
     a.addEventListener('click', function(e){
       var id = a.getAttribute('href').slice(1), sec = document.getElementById(id); if (!sec) return;
       e.preventDefault(); document.body.classList.remove('menu-open');
-      if (id === 'wardrobe') return scrollToP(ward, .8);
+      if (id === 'wardrobe') return scrollToP(ward, .75);
       if (id === 'runway') return scrollToP(run, RUN_INTRO + SEG * .45);
       if (id === 'atelier') return scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' });
       scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 10, behavior: reduce ? 'auto' : 'smooth' });
@@ -773,6 +823,32 @@
     }, 120);
   });
 
+  /* ---------- background music (CC0 tracks from freepd.com, one after another): starts on the first scroll/tap (browsers block sound before that) ---------- */
+  (function(){
+    var a = $('#bgm'), btn = $('#musicBtn'), lbl = $('#musicLbl'), LIST = ['infinite-wonder','be-chillin','parhelion','screen-saver'].map(function(n){ return 'assets/audio/' + n + '.mp3'; }), cur = Math.floor(Math.random() * 4), SRC = LIST[cur];
+    var off = Store.LS.get('musicOff', false), started = false, target = .55;
+    fetch(SRC, { method:'HEAD' }).then(function(r){ if (!r.ok) return; btn.hidden = false; a.src = SRC; arm(); });
+    a.addEventListener('ended', function(){ cur = (cur + 1) % LIST.length; a.src = LIST[cur]; if (!off) a.play().catch(function(){}); });
+    function fade(to, done){
+      var from = a.volume, t0 = performance.now();
+      (function step(t){ var k = Math.min(1, (t - t0) / 1200); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else if (done) done(); })(t0);
+    }
+    function play(){ a.volume = 0; var pr = a.play(); if (pr && pr.then) pr.then(function(){ started = true; ui(true); fade(target); }, function(){ ui(false); }); }
+    function ui(on){ btn.classList.toggle('on', on); lbl.textContent = on ? 'Sound on' : 'Sound off'; }
+    function arm(){
+      ui(false);
+      if (off) return;
+      var go = function(){ ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){ removeEventListener(ev, go, true); }); if (!off && !started) play(); };
+      ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){ addEventListener(ev, go, { capture:true, passive:true }); });
+    }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (!a.paused && started){ off = true; Store.LS.set('musicOff', true); fade(0, function(){ a.pause(); }); ui(false); }
+      else { off = false; Store.LS.set('musicOff', false); play(); }
+    });
+    document.addEventListener('visibilitychange', function(){ if (document.hidden) a.pause(); else if (started && !off) a.play().catch(function(){}); });
+  })();
+
   /* ---------- boot ---------- */
   sizeCanvas(); placeWardCanvas();
   var fill = $('#ldFill');
@@ -792,7 +868,7 @@
     var s = CAT.settings, fc = $('#footContact'), out = [];
     if (s.phone) out.push('<a href="tel:' + esc(s.phone) + '">Call · ' + esc(s.phone) + '</a>');
     if (s.whatsapp) out.push('<a href="https://wa.me/' + esc(normPhone(s.whatsapp).replace(/^0/, '880')) + '" target="_blank" rel="noopener">WhatsApp</a>');
-    out.push('<span>Cash on delivery · সারা দেশে ডেলিভারি</span>');
+    if (!out.length) out.push('<span>Order online, any time</span>');
     fc.innerHTML = out.join('');
     $('#yr').textContent = new Date().getFullYear();
     if (Store.mode() === 'demo') $('#demoFlag').hidden = false;

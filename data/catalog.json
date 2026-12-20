@@ -3,7 +3,6 @@
   {
    "id": "g1",
    "name": "Charcoal Wool Bomber",
-   "bn": "চারকোল উল বম্বার",
    "price": 3450,
    "hook": 0.107,
    "spin": "assets/video/g1.mp4",
@@ -14,15 +13,12 @@
     "XL"
    ],
    "fabric": "70% wool blend, quilted lining",
-   "fabricBn": "৭০% উল ব্লেন্ড, কুইল্টেড লাইনিং",
    "desc": "Ivory rib collar and cuffs, silver zip, tonal A monogram. Warm enough for a Dhaka January night.",
-   "descBn": "আইভরি রিব কলার ও কাফ, সিলভার চেইন, বুকে ছোট A মনোগ্রাম। ঢাকার জানুয়ারির রাতের জন্য যথেষ্ট গরম।",
    "backAt": 3.1
   },
   {
    "id": "g2",
    "name": "Ivory Cable Cardigan",
-   "bn": "আইভরি কেবল কার্ডিগান",
    "price": 2950,
    "hook": 0.114,
    "spin": "assets/video/g2.mp4",
@@ -33,15 +29,12 @@
     "XL"
    ],
    "fabric": "Chunky cable knit, horn buttons",
-   "fabricBn": "মোটা কেবল নিট, হর্ন বাটন",
    "desc": "Hand-feel chunky cables with deep pockets. Soft over a kurta or a tee.",
-   "descBn": "মোটা কেবল বুনন, গভীর পকেট। কুর্তা বা টি-শার্টের ওপর দারুণ মানায়।",
    "backAt": 5.0
   },
   {
    "id": "g3",
    "name": "Midnight Puffer",
-   "bn": "মিডনাইট পাফার",
    "price": 4250,
    "hook": 0.087,
    "spin": "assets/video/g3.mp4",
@@ -52,15 +45,12 @@
     "XL"
    ],
    "fabric": "Matte shell, light synthetic down",
-   "fabricBn": "ম্যাট শেল, হালকা সিনথেটিক ডাউন",
    "desc": "Matte black channels, stand collar, light as a shawl and twice as warm.",
-   "descBn": "ম্যাট কালো চ্যানেল, স্ট্যান্ড কলার। শালের মতো হালকা, কিন্তু অনেক বেশি গরম।",
    "backAt": 3.6
   },
   {
    "id": "g4",
    "name": "Camel Overcoat",
-   "bn": "ক্যামেল ওভারকোট",
    "price": 5950,
    "hook": 0.062,
    "back": "assets/garments/g4-back.webp",
@@ -70,14 +60,11 @@
     "L"
    ],
    "fabric": "Brushed wool feel, full lining",
-   "fabricBn": "ব্রাশড উল ফিল, পুরো লাইনিং",
-   "desc": "Long notch-lapel coat with a clean back vent. The one piece that makes every outfit formal.",
-   "descBn": "লম্বা নচ-ল্যাপেল কোট, পেছনে পরিষ্কার ভেন্ট। যেকোনো পোশাককে এক নিমেষে ফর্মাল করে।"
+   "desc": "Long notch-lapel coat with a clean back vent. The one piece that makes every outfit formal."
   },
   {
    "id": "g5",
    "name": "Denim Sherpa Jacket",
-   "bn": "ডেনিম শেরপা জ্যাকেট",
    "price": 3850,
    "hook": 0.124,
    "back": "assets/garments/g5-back.webp",
@@ -88,14 +75,11 @@
     "XL"
    ],
    "fabric": "Washed denim, sherpa collar and lining",
-   "fabricBn": "ওয়াশড ডেনিম, শেরপা কলার ও লাইনিং",
-   "desc": "Classic trucker cut, warm sherpa inside. Weekend favourite.",
-   "descBn": "ক্লাসিক ট্রাকার কাট, ভেতরে নরম শেরপা। ছুটির দিনের প্রিয় জ্যাকেট।"
+   "desc": "Classic trucker cut, warm sherpa inside. Weekend favourite."
   },
   {
    "id": "g6",
    "name": "Maroon Velvet Blazer",
-   "bn": "মেরুন ভেলভেট ব্লেজার",
    "price": 6450,
    "hook": 0.087,
    "back": "assets/garments/g6-back.webp",
@@ -106,14 +90,11 @@
     "XL"
    ],
    "fabric": "Cotton velvet, satin lining",
-   "fabricBn": "কটন ভেলভেট, সাটিন লাইনিং",
-   "desc": "Deep maroon velvet with a shawl sheen. Made for wedding season nights.",
-   "descBn": "গাঢ় মেরুন ভেলভেট, আলোয় হালকা ঝিলিক। বিয়ের মৌসুমের রাতের জন্য।"
+   "desc": "Deep maroon velvet with a shawl sheen. Made for wedding season nights."
   },
   {
    "id": "g7",
    "name": "Olive Field Jacket",
-   "bn": "অলিভ ফিল্ড জ্যাকেট",
    "price": 3650,
    "hook": 0.105,
    "back": "assets/garments/g7-back.webp",
@@ -124,14 +105,11 @@
     "XL"
    ],
    "fabric": "Cotton twill, four pockets",
-   "fabricBn": "কটন টুইল, চারটি পকেট",
-   "desc": "Utility jacket with four flap pockets and a drawcord waist.",
-   "descBn": "চার পকেটের ইউটিলিটি জ্যাকেট, কোমরে ড্রকর্ড।"
+   "desc": "Utility jacket with four flap pockets and a drawcord waist."
   },
   {
    "id": "g8",
    "name": "Nakshi Kantha Sweater",
-   "bn": "নকশি কাঁথা সোয়েটার",
    "price": 2650,
    "hook": 0.099,
    "spin": "assets/video/g8.mp4",
@@ -142,9 +120,7 @@
     "XL"
    ],
    "fabric": "Soft knit, kantha-stitch motif",
-   "fabricBn": "নরম নিট, কাঁথা-ফোঁড়ের নকশা",
    "desc": "Cream knit with a running-stitch motif inspired by nakshi kantha.",
-   "descBn": "ক্রিম রঙের নিট, নকশি কাঁথার ফোঁড় থেকে নেওয়া নকশা।",
    "backAt": 3.1
   }
  ],
@@ -153,16 +129,10 @@
    "img": "assets/img/look-1.jpg",
    "main": "g1",
    "title": "Look 01 · Night Bomber",
-   "titleBn": "রাতের বম্বার",
    "with": [
     "White crew tee",
     "Black straight trousers",
     "White leather sneakers"
-   ],
-   "withBn": [
-    "সাদা ক্রু টি-শার্ট",
-    "কালো স্ট্রেট ট্রাউজার",
-    "সাদা লেদার স্নিকার"
    ],
    "spot": [
     0.5,
@@ -173,16 +143,10 @@
    "img": "assets/img/look-2.jpg",
    "main": "g4",
    "title": "Look 02 · Camel Walk",
-   "titleBn": "ক্যামেল ওয়াক",
    "with": [
     "Black turtleneck",
     "Black trousers",
     "Black ankle boots"
-   ],
-   "withBn": [
-    "কালো টার্টলনেক",
-    "কালো ট্রাউজার",
-    "কালো অ্যাঙ্কেল বুট"
    ],
    "spot": [
     0.5,
@@ -193,16 +157,10 @@
    "img": "assets/img/look-3.jpg",
    "main": "g6",
    "title": "Look 03 · Velvet Evening",
-   "titleBn": "ভেলভেট সন্ধ্যা",
    "with": [
     "Black turtleneck",
     "Black trousers",
     "Black leather shoes"
-   ],
-   "withBn": [
-    "কালো টার্টলনেক",
-    "কালো ট্রাউজার",
-    "কালো লেদার জুতা"
    ],
    "spot": [
     0.535,
@@ -217,7 +175,6 @@
   "deliveryInside": 70,
   "deliveryOutside": 130,
   "dropDate": "2027-01-01T00:00:00+06:00",
-  "dropTitle": "The New-Year Drop",
-  "dropTitleBn": "নতুন বছরের কালেকশন"
+  "dropTitle": "The New-Year Drop"
  }
 }
