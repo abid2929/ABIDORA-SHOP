@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abidora Shop · Winter Atelier, Dhaka</title>
+<meta name="description" content="Abidora Shop: winter jackets, coats and knitwear from a Puran Dhaka night atelier. Walk in, open the wardrobe, see every piece turn, order with cash on delivery.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%230b0b0c%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-family=%22Georgia,serif%22 font-size=%2240%22 fill=%22%23f3efe7%22 text-anchor=%22middle%22%3EA%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="Abidora Shop · Winter Atelier">
+<meta property="og:description" content="Walk into the atelier, open the wardrobe and see every jacket turn in front of you.">
+<meta property="og:image" content="assets/img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/atelier.jpg" media="(min-width: 761px)">
+<link rel="preload" as="image" href="assets/img/atelier-phone.jpg" media="(max-width: 760px)">
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div class="ld-mark">ABIDORA</div>
+  <div class="ld-bar"><i id="ldFill"></i></div>
+  <div class="ld-sub">শীতের রাতের দোকান খুলছে…</div>
+</div>
+
+<header class="top" id="top">
+  <a class="brand" href="#atelier" aria-label="Abidora Shop home"><span>ABIDORA</span><small>SHOP</small></a>
+  <nav class="nav" id="nav">
+    <a href="#wardrobe">Wardrobe</a>
+    <a href="#runway">Runway</a>
+    <a href="#collection">Collection</a>
+    <a href="#drop">Next Drop</a>
+  </nav>
+  <button class="bag-btn" id="bagBtn" aria-label="Open bag">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span class="bag-count" id="bagCount">0</span>
+  </button>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main>
+  <!-- 1. ATELIER: scroll walks you to the door -->
+  <section class="scrolly" id="atelier" style="--len:420vh">
+    <div class="sticky">
+      <canvas id="heroCanvas"></canvas>
+      <div class="vignette"></div>
+      <div class="hero-copy" id="heroCopy">
+        <p class="eyebrow">Puran Dhaka · Winter Atelier</p>
+        <h1>Abidora</h1>
+        <p class="lede">A winter night shop in an old Dhaka house.<br><span class="bn">দরজা খোলা, ভেতরে আসুন।</span></p>
+      </div>
+      <div class="hero-line" id="heroLine2"><p>Every piece hangs, turns and waits for you.</p><p class="bn">প্রতিটি পোশাক ঘুরিয়ে, সামনে-পেছনে দেখে নিন।</p></div>
+      <div class="scroll-cue" id="scrollCue"><span>Scroll to walk in</span><i></i></div>
+      <div class="fade-black" id="heroFade"></div>
+    </div>
+  </section>
+
+  <!-- 2. WARDROBE: doors open, garments on the rod -->
+  <section class="scrolly" id="wardrobe" style="--len:380vh">
+    <div class="sticky">
+      <div class="ward-stage" id="wardStage">
+        <div class="ward-canvas" id="wardCanvas">
+          <img class="ward-img" src="assets/img/wardrobe-closed.jpg" alt="Carved wooden wardrobe in a dark room" decoding="async" loading="lazy">
+          <img class="ward-img ward-inner" src="assets/img/wardrobe-open.jpg" alt="" decoding="async" loading="lazy">
+          <div class="ward-doors">
+            <div class="door door-l"><div class="door-face"></div></div>
+            <div class="door door-r"><div class="door-face"></div></div>
+          </div>
+          <img class="ward-img ward-openfull" id="wardOpenFull" src="assets/img/wardrobe-open.jpg" alt="" decoding="async" loading="lazy">
+        </div>
+        <div class="ward-dark" id="wardDark"></div>
+      </div>
+      <div class="rail" id="rail" aria-label="Garments in the wardrobe">
+        <div class="rail-rod"></div>
+        <div class="rail-track" id="railTrack"></div>
+      </div>
+      <div class="ward-copy" id="wardCopy">
+        <p class="eyebrow">Chapter I</p>
+        <h2>The Winter Wardrobe</h2>
+        <p class="bn">আলমারির দরজা খুলছে…</p>
+      </div>
+      <div class="ward-hint" id="wardHint"><span>Tap any piece to bring it forward</span><span class="bn">যেকোনো পোশাকে চাপ দিন<em class="swipe"> · পাশে সরিয়ে আরও দেখুন</em></span></div>
+    </div>
+  </section>
+
+  <!-- 3. RUNWAY -->
+  <section class="scrolly" id="runway" style="--len:460vh">
+    <div class="sticky">
+      <div class="run-stage" id="runStage">
+        <img class="run-img on" src="assets/img/runway.jpg" alt="Runway in an old Dhaka courtyard" data-i="-1" loading="lazy">
+      </div>
+      <div class="run-copy" id="runCopy">
+        <p class="eyebrow">Chapter II</p>
+        <h2>The Night Walk</h2>
+        <p class="bn">তিনটি লুক, একটি শীতের রাত।</p>
+      </div>
+      <div class="look-cap" id="lookCap"></div>
+      <button class="hotspot" id="hotspot" aria-label="Shop this look"><i></i><span>Shop the look</span></button>
+      <div class="run-dots" id="runDots"></div>
+    </div>
+  </section>
+
+  <!-- 4. COLLECTION grid -->
+  <section class="collection" id="collection">
+    <div class="sec-head">
+      <p class="eyebrow">Chapter III</p>
+      <h2>The Collection</h2>
+      <p class="bn">পুরো কালেকশন এক জায়গায়। ক্লিক করলেই সামনে এসে ঘুরবে।</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- 5. NEXT DROP -->
+  <section class="drop" id="drop">
+    <div class="sec-head">
+      <p class="eyebrow">Coming soon</p>
+      <h2 id="dropTitle">The New-Year Drop</h2>
+      <p class="bn" id="dropTitleBn">নতুন বছরের কালেকশন</p>
+    </div>
+    <div class="countdown" id="countdown">
+      <div><b id="cdD">00</b><span>Days · দিন</span></div>
+      <div><b id="cdH">00</b><span>Hours · ঘণ্টা</span></div>
+      <div><b id="cdM">00</b><span>Minutes · মিনিট</span></div>
+      <div><b id="cdS">00</b><span>Seconds · সেকেন্ড</span></div>
+    </div>
+    <div class="locked" id="locked"></div>
+    <form class="notify" id="notifyForm" autocomplete="on">
+      <p>Be first to know. <span class="bn">নতুন কালেকশন এলেই আপনাকে জানাব।</span></p>
+      <div class="nf-row">
+        <input name="name" placeholder="আপনার নাম" required maxlength="60">
+        <input name="phone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" required inputmode="tel" maxlength="14">
+        <button type="submit">Notify me</button>
+      </div>
+      <p class="nf-msg" id="nfMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand"><span>ABIDORA</span><small>SHOP</small><p>Winter atelier · Dhaka<br><span class="bn">ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে</span></p></div>
+    <div class="foot-links">
+      <a href="#wardrobe">Wardrobe</a><a href="#runway">Runway</a><a href="#collection">Collection</a><a href="#drop">Next Drop</a>
+    </div>
+    <div class="foot-contact" id="footContact"></div>
+  </div>
+  <div class="copy">© <span id="yr">2026</span> Abidora Shop. All rights reserved.</div>
+  <div class="sig">
+    <div class="sig-l">Designed &amp; developed by</div>
+    <div class="sig-n">
+      <a href="https://www.linkedin.com/in/abid-islam-a926ab2b5/" target="_blank" rel="noopener"><span class="sg-i sg-li"><svg viewBox="0 0 24 24"><path fill="#fff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></span>Abid Islam</a>
+      <a href="https://boostnixmedia.com/" target="_blank" rel="noopener"><span class="sg-i sg-bx"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h7.2c3.2 0 5.1 1.6 5.1 4.1 0 1.6-.9 2.8-2.3 3.3 1.9.4 3 1.8 3 3.7 0 2.9-2.2 4.9-5.6 4.9H6zm4 3.3v3.5h2.6c1.2 0 1.9-.7 1.9-1.8s-.7-1.7-1.9-1.7zm0 6.6v3.8h3c1.4 0 2.2-.7 2.2-1.9s-.8-1.9-2.2-1.9z"/></svg></span>Boostnix Media</a>
+    </div>
+  </div>
+</footer>
+
+<!-- SPOTLIGHT: garment comes forward and turns -->
+<div class="spot" id="spot" aria-hidden="true" role="dialog" aria-label="Product view">
+  <div class="spot-bg" id="spotBg"></div>
+  <div class="spot-stage" id="spotStage">
+    <div class="spot-glow"></div>
+    <div class="spot-box" id="spotBox">
+      <video id="spotVid" muted playsinline loop preload="auto"></video>
+      <div class="flip" id="flip"><div class="flip-in" id="flipIn"><img id="flipF" alt=""><img id="flipB" alt="" class="back"></div></div>
+      <div class="lens" id="lens"></div>
+    </div>
+    <img class="fly" id="fly" alt="">
+    <div class="spot-ctrl" id="spotCtrl">
+      <button data-v="front">Front · সামনে</button>
+      <button data-v="back">Back · পেছনে</button>
+      <button data-v="spin" class="only-spin">360°</button>
+      <button data-v="zoom">Fabric · কাপড়</button>
+    </div>
+    <p class="drag-hint" id="dragHint">Drag to turn · টেনে ঘুরান</p>
+  </div>
+  <aside class="spot-info" id="spotInfo">
+    <button class="x" id="spotClose" aria-label="Close">×</button>
+    <p class="eyebrow" id="siNo"></p>
+    <h3 id="siName"></h3>
+    <p class="bn si-bn" id="siBn"></p>
+    <p class="si-price" id="siPrice"></p>
+    <p class="si-desc" id="siDesc"></p>
+    <p class="si-fab" id="siFab"></p>
+    <div class="si-label">Size · সাইজ</div>
+    <div class="sizes" id="siSizes"></div>
+    <div class="si-row">
+      <div class="qty"><button id="qMinus" aria-label="Less">−</button><span id="qVal">1</span><button id="qPlus" aria-label="More">+</button></div>
+      <button class="btn-main" id="siAdd">Add to bag · ব্যাগে নিন</button>
+    </div>
+    <p class="si-note">Cash on delivery · ক্যাশ অন ডেলিভারি</p>
+    <div class="si-nav"><button id="siPrev">‹ Previous</button><button id="siNext">Next ›</button></div>
+  </aside>
+</div>
+
+<!-- LOOK PANEL -->
+<div class="look-panel" id="lookPanel" aria-hidden="true">
+  <div class="lp-bg" id="lpBg"></div>
+  <aside class="lp-in">
+    <button class="x" id="lpClose" aria-label="Close">×</button>
+    <p class="eyebrow" id="lpNo"></p>
+    <h3 id="lpTitle"></h3>
+    <div class="lp-main" id="lpMain"></div>
+    <div class="si-label">Worn with · সাথে পরা</div>
+    <ul class="lp-with" id="lpWith"></ul>
+    <p class="si-note">Styling items are shown for inspiration only. · সাথের পোশাকগুলো শুধু স্টাইলিং আইডিয়া।</p>
+  </aside>
+</div>
+
+<!-- BAG -->
+<div class="drawer" id="bag" aria-hidden="true">
+  <div class="dr-bg" id="bagBg"></div>
+  <aside class="dr-in">
+    <div class="dr-head"><h3>Your bag · ব্যাগ</h3><button class="x" id="bagClose" aria-label="Close">×</button></div>
+    <div class="dr-list" id="bagList"></div>
+    <div class="dr-foot" id="bagFoot">
+      <div class="tot"><span>Subtotal · সাবটোটাল</span><b id="bagSub">৳0</b></div>
+      <button class="btn-main wide" id="toCheckout">Checkout · অর্ডার করুন</button>
+    </div>
+  </aside>
+</div>
+
+<!-- CHECKOUT -->
+<div class="modal" id="checkout" aria-hidden="true">
+  <div class="md-bg" id="coBg"></div>
+  <form class="md-in" id="coForm">
+    <div class="dr-head"><h3>Checkout · অর্ডার</h3><button type="button" class="x" id="coClose" aria-label="Close">×</button></div>
+    <label>নাম<input name="name" required maxlength="60" autocomplete="name"></label>
+    <label>মোবাইল নম্বর<input name="phone" required inputmode="tel" maxlength="14" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
+    <label>পূর্ণ ঠিকানা<textarea name="address" required maxlength="300" rows="2" placeholder="বাসা, রোড, এলাকা, জেলা"></textarea></label>
+    <div class="zone">
+      <label class="rad"><input type="radio" name="zone" value="inside" checked> ঢাকার ভেতরে <b id="dIn">৳70</b></label>
+      <label class="rad"><input type="radio" name="zone" value="outside"> ঢাকার বাইরে <b id="dOut">৳130</b></label>
+    </div>
+    <label>নোট (ঐচ্ছিক)<input name="note" maxlength="200"></label>
+    <div class="co-sum" id="coSum"></div>
+    <button class="btn-main wide" type="submit" id="coSubmit">Confirm order · অর্ডার কনফার্ম</button>
+    <p class="si-note">পণ্য হাতে পেয়ে টাকা দিন (ক্যাশ অন ডেলিভারি)।</p>
+  </form>
+  <div class="md-in done" id="coDone" hidden>
+    <div class="tick">✓</div>
+    <h3>ধন্যবাদ! অর্ডার হয়েছে।</h3>
+    <p>Order ID: <b id="doneId"></b></p>
+    <p class="bn">শিগগিরই আমরা ফোন করে অর্ডার কনফার্ম করব।</p>
+    <button class="btn-main" id="doneOk">ঠিক আছে</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="demo-flag" id="demoFlag" hidden>Demo site · অর্ডার আসল নয়</div>
+
+<script src="assets/js/store.js?v=1"></script>
+<script src="assets/js/app.js?v=1"></script>
+</body>
+</html>
