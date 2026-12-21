@@ -107,17 +107,17 @@
   var doorL = $('.door-l'), doorR = $('.door-r'), wCopy = $('#wardCopy'), wHint = $('#wardHint');
   var rail = $('#rail'), rod = $('.rail-rod'), track = $('#railTrack'), railInner = null, hangs = [];
   var IMG_AR = 2400 / 1350, IN = { u0:.367, u1:.633, rod:.296, floor:.83 };
-  var wGeo = null, railBuilt = false, dropped = false;
+  var wGeo = null, railBuilt = false, dropped = false, lastWardP = -1;
 
   function wardGeometry(){
     var W, H;
     if (vw / vh > IMG_AR){ W = vw; H = vw / IMG_AR; } else { H = vh; W = vh * IMG_AR; }
     var L0 = (vw - W) / 2, T0 = (vh - H) / 2;
     var inW = (IN.u1 - IN.u0) * W;
-    var targetW = isPhone() ? vw * .94 : Math.min(vw * .68, 1040);
+    var targetW = isPhone() ? vw * 1.22 : Math.min(vw * .68, 1040);
     var S = Math.max(1, targetW / inW);
     // make sure the garments fit under the rod on short screens
-    var rodY = isPhone() ? vh * .2 : vh * .15;
+    var rodY = isPhone() ? vh * .17 : vh * .15;
     var tx = vw / 2 - L0 - ((IN.u0 + IN.u1) / 2) * W * S;
     var ty = rodY - T0 - IN.rod * H * S;
     return { W:W, H:H, L0:L0, T0:T0, S:S, tx:tx, ty:ty };
@@ -153,15 +153,14 @@
   function layoutRail(){
     if (!railBuilt || !wGeo) return;
     var g = wGeo, railW = (IN.u1 - IN.u0) * g.W * g.S - 8;
-    var avail = vh - (isPhone() ? vh * .2 : vh * .15) - (isPhone() ? 70 : 84);
+    if (isPhone()) railW = Math.min(railW, vw - 16);
+    var avail = vh - (isPhone() ? vh * .17 : vh * .15) - (isPhone() ? 70 : 84);
     var n = hangs.length, gw, step, scroll = false;
-    if (isPhone()){
-      gw = Math.min(railW * .58, avail * .75 / 1.0); step = gw * .72; scroll = true;
-    } else {
-      gw = Math.min(railW / 2.9, avail * .74);
-      step = (railW - gw) / (n - 1);
-      if (step < gw * .25){ step = gw * .34; scroll = true; }
-    }
+    // big garments that fill the wardrobe from the rod down; the row slides past as you scroll
+    var ghWant = (avail + (isPhone() ? 40 : 60)) * 1.02;
+    gw = Math.min(ghWant * .75, railW * (isPhone() ? .84 : .58));
+    step = gw * (isPhone() ? .78 : .62);
+    if (step * (n - 1) + gw > railW){ scroll = true; } else { step = (railW - gw) / (n - 1); }
     var gh = gw * 4 / 3, innerW = scroll ? step * (n - 1) + gw + 24 : railW;
     railInner.style.width = innerW + 'px';
     track.style.overflowX = scroll ? 'auto' : 'visible';
@@ -271,6 +270,7 @@
     wCopy.style.transform = (isPhone() ? '' : 'translateY(-50%) ') + 'translateY(' + (-20 * range(p, .16, .24)) + 'px)';
     // rail follows the rod
     var rx = g.L0 + tx + IN.u0 * g.W * s + 4, ry = g.T0 + ty + IN.rod * g.H * s;
+    if (isPhone()) rx = Math.max(rx, lerp(rx, 8, z));
     rail.style.left = rx + 'px'; rail.style.top = ry + 'px';
     rail.style.transform = 'scale(' + (s / g.S).toFixed(4) + ')';
     rail.style.transformOrigin = '0 0';
@@ -286,6 +286,12 @@
       dropped = false; hangs.forEach(function(el){ el.classList.remove('fallin'); });
     }
     rail.classList.toggle('live', ra > .9);
+    // slide the row along the rod with the page scroll (people can still swipe / drag it)
+    if (railLay && railLay.scroll && p !== lastWardP){
+      var maxS = track.scrollWidth - track.clientWidth;
+      if (maxS > 0) track.scrollLeft = easeIO(range(p, .6, .96)) * maxS;
+    }
+    lastWardP = p;
     wHint.classList.toggle('on', p > .5 && p < .995);
   }
 

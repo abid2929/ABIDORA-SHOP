@@ -391,3 +391,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:.01em}
 
 .only-ph{display:none}
 @media (max-width:760px){.only-pc{display:none}.only-ph{display:inline}.lc-num{display:none}}
+
+.rail-track{scroll-snap-type:none}
+.ward-hint{left:50%;right:auto;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(8,8,8,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;z-index:5}
+@media (max-width:760px){.ward-hint{font-size:10.5px;letter-spacing:.16em}}
